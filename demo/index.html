@@ -1433,24 +1433,22 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 8px 12px;
-      background: var(--surface);
-      color: var(--ink);
+      padding: 8px 13px;
+      background: var(--forest);
+      color: #ffffff;
       border: 1.5px solid var(--ink);
       border-radius: 4px;
       text-decoration: none;
       font-family: var(--sans);
       font-size: 0.76rem;
-      font-weight: 750;
+      font-weight: 760;
       white-space: nowrap;
-      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.25);
-      transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.1s ease, filter 0.12s ease;
     }
     .dispatch-ln-cta:hover {
       transform: translate(-1px, -1px);
-      background: var(--forest);
-      color: #ffffff;
-      border-color: var(--ink);
+      filter: brightness(1.08);
     }
 
     /* Mobile Thumb-Zone Workbench Switcher (Hidden on Desktop > 960px) */
@@ -1882,21 +1880,20 @@
       align-items: center;
       justify-content: center;
       align-self: flex-start;
-      padding: 7px 12px;
-      background: var(--surface);
-      color: var(--ink);
+      padding: 7.5px 12px;
+      background: var(--forest);
+      color: #ffffff;
       text-decoration: none;
-      font-weight: 750;
+      font-weight: 760;
       font-size: 0.74rem;
-      border-radius: 3px;
+      border-radius: 4px;
       border: 1.5px solid var(--ink);
-      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.24);
-      transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.1s ease, filter 0.12s ease;
     }
     .funnel-cta:hover {
       transform: translate(-1px, -1px);
-      background: var(--forest);
-      color: #ffffff;
+      filter: brightness(1.08);
     }
     #downloadProofLink.funnel-cta {
       background: var(--forest);
@@ -2072,27 +2069,35 @@
         grid-template-columns: minmax(0, 1fr);
       }
       .dispatch-stub {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 9px;
-        padding: 11px 12px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 11px;
       }
       .dispatch-stub.stub-s2 {
         border-right: none;
         border-bottom: 1.5px dashed var(--border);
       }
-      .dispatch-headline,
+      .dispatch-headline {
+        white-space: normal;
+        line-height: 1.28;
+      }
       .dispatch-sub {
         white-space: normal;
+        line-height: 1.32;
+        font-size: 0.68rem;
       }
       .go-stage2-cta,
       .dispatch-ln-cta {
-        width: 100%;
+        width: auto;
+        padding: 7px 10px;
+        font-size: 0.73rem;
       }
 
       .mobile-workbench-tabs {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 4px;
         background: var(--surface-alt);
         border: 1.5px solid var(--ink);
@@ -2406,17 +2411,16 @@
       </div>
     </section>
 
-    <!-- MOBILE THUMB-ZONE TAB SWITCHERS (Visible ONLY on <= 960px screens so portrait + controls fit 1 viewport!) -->
+    <!-- MOBILE THUMB-ZONE TAB SWITCHERS (Visible ONLY on <= 960px screens; Funnel stays permanently visible below!) -->
     <nav class="mobile-workbench-tabs" id="mobileS1Tabs" aria-label="Stage 1 Mobile Control Tabs">
       <button type="button" class="m-wb-tab active" data-ms1-tab="dye" data-i18n="mTabDye" aria-pressed="true">🎨 Dye</button>
       <button type="button" class="m-wb-tab" data-ms1-tab="frames" data-i18n="mTabFrames" aria-pressed="false">👓 Frames</button>
       <button type="button" class="m-wb-tab" data-ms1-tab="looks" data-i18n="mTabLooks" aria-pressed="false">⚡ Looks</button>
-      <button type="button" class="m-wb-tab" data-ms1-tab="next" data-i18n="mTabNext" aria-pressed="false">✨ Next ↗</button>
     </nav>
 
     <nav class="mobile-workbench-tabs is-s2-tabs hidden" id="mobileS2Tabs" aria-label="Stage 2 Mobile Control Tabs">
       <button type="button" class="m-wb-tab active" data-ms2-tab="dye" data-i18n="mTabS2Dye" aria-pressed="true">✂️ Piece Dye</button>
-      <button type="button" class="m-wb-tab" data-ms2-tab="render" data-i18n="mTabS2Render" aria-pressed="false">⚡ AI Render &amp; Lab</button>
+      <button type="button" class="m-wb-tab" data-ms2-tab="render" data-i18n="mTabS2Render" aria-pressed="false">⚡ AI Render</button>
     </nav>
 
     <!-- RIGHT PANEL A: STAGE 1 STYLING ZONES -->
@@ -2584,8 +2588,8 @@
       </section>
     </aside>
 
-    <!-- FULL-WIDTH STAGE 1 BOTTOM DUAL-DISPATCH STRIP (Flush below 2-column desktop spread; 'Next' tab on mobile) -->
-    <section class="atelier-dispatch-strip" id="stage1DispatchStrip" data-m-s1="next" aria-label="Next Steps and Personal Diagnosis">
+    <!-- FULL-WIDTH STAGE 1 BOTTOM DUAL-DISPATCH STRIP (Always visible on both Desktop AND Mobile!) -->
+    <section class="atelier-dispatch-strip" id="stage1DispatchStrip" aria-label="Next Steps and Personal Diagnosis">
       <div class="dispatch-stub stub-s2">
         <div class="dispatch-copy">
           <div class="dispatch-eyebrow">
@@ -2747,7 +2751,7 @@
         </div>
       </section>
 
-      <section class="main-site-funnel" data-m-s2="render" aria-label="LookNotes Cloud Styling Lab">
+      <section class="main-site-funnel" aria-label="LookNotes Cloud Styling Lab">
         <div class="funnel-head-row">
           <span class="dispatch-tag tag-ln">LOOKNOTES LAB</span>
           <span class="funnel-title" data-i18n="funnelTitle">No API Key — or want personal face &amp; color diagnosis?</span>
@@ -2780,6 +2784,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=36"></script>
+  <script type="module" src="./app.js?v=37"></script>
 </body>
 </html>
