@@ -105,6 +105,23 @@
       font-weight: 660;
       letter-spacing: 0;
     }
+    .brand-byline {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border: 1px solid var(--forest);
+      border-radius: 3px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      text-decoration: none;
+      font-weight: 740;
+      letter-spacing: 0;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .brand-byline:hover {
+      background: var(--forest);
+      color: #ffffff;
+    }
 
     .header-right {
       display: flex;
@@ -1752,6 +1769,49 @@
       border-radius: 3px;
       border: 1.5px solid var(--ink);
       box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.1s ease;
+    }
+    .funnel-cta:hover {
+      transform: translate(-1px, -1px);
+    }
+    .main-site-funnel.s1-compact {
+      padding: 10px 12px;
+      font-size: 0.73rem;
+      line-height: 1.44;
+    }
+    .main-site-funnel.s1-compact .funnel-title {
+      font-size: 0.76rem;
+      margin-bottom: 3px;
+    }
+    .main-site-funnel.s1-compact .funnel-cta {
+      margin-top: 7px;
+      padding: 6.5px 11px;
+      font-size: 0.74rem;
+    }
+    .modal-funnel-bar {
+      margin-top: 9px;
+      padding: 7px 10px;
+      background: var(--forest-soft);
+      border: 1px dashed var(--forest);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: var(--ink);
+    }
+    .modal-funnel-link {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 760;
+      color: var(--forest);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .modal-funnel-link:hover {
+      text-decoration: underline;
     }
 
     /* 3:4 Editorial Lookbook Card Studio Modal (Safe Reflow on Narrow & Mobile Screens) */
@@ -1931,6 +1991,7 @@
       <h1>
         <span data-i18n="appTitle">2.5D Try-On Atelier</span>
         <span class="title-sub" data-i18n="appSub">ΔE = 0 FACE LOCK · ~300 LOC RETINEX CORE · MIT</span>
+        <a class="brand-byline" href="https://looknotes.ai/tools/styling-lab?ref=atelier-header" target="_blank" rel="noopener" data-i18n="brandByline">by LookNotes ↗</a>
       </h1>
     </div>
     <div class="header-right">
@@ -2238,6 +2299,13 @@
           <span aria-hidden="true">→</span>
         </button>
       </section>
+
+      <section class="main-site-funnel s1-compact" aria-label="LookNotes Personal Color and Face-Fit Diagnosis">
+        <span class="funnel-title" data-i18n="s1FunnelTitle">🎨 Unsure which shade or frame flatters you best?</span>
+        <span data-i18n="s1FunnelBody">Skip manual guessing — diagnose your facial proportions, undertone palette, frame fit &amp; hairstyles on LookNotes:</span>
+        <br />
+        <a class="funnel-cta" href="https://looknotes.ai/tools/styling-lab?ref=atelier-s1" target="_blank" rel="noopener" data-i18n="s1FunnelCta">Diagnose Face Fit &amp; Palette on LookNotes →</a>
+      </section>
     </aside>
 
     <!-- RIGHT PANEL B: STAGE 2 FULL-BODY MULTI-PIECE DECONSTRUCTION & AI RENDER -->
@@ -2376,7 +2444,7 @@
         <span class="funnel-title" data-i18n="funnelTitle">✨ No API Key — or want personal facial &amp; color diagnosis?</span>
         <span data-i18n="funnelBody">Get zero-config Cloud AI styling, hairstyle previews, facial proportion frame-fit analysis, and calibrated personal color palettes on LookNotes:</span>
         <br />
-        <a class="funnel-cta" href="https://looknotes.ai/tools/styling-lab?ref=github" target="_blank" rel="noopener" data-i18n="funnelCta">Open Full 2.5D + AI Styling Lab on LookNotes →</a>
+        <a class="funnel-cta" href="https://looknotes.ai/tools/styling-lab?ref=atelier-s2" target="_blank" rel="noopener" data-i18n="funnelCta">Open Full 2.5D + AI Styling Lab on LookNotes →</a>
       </section>
     </aside>
   </main>
@@ -2396,9 +2464,13 @@
         <span class="modal-meta" data-i18n="proofMeta">1080 × 1440 (3:4 Social Ready PNG) · True Face Pixels (ΔE = 0.00)</span>
         <a id="downloadProofLink" class="funnel-cta" style="margin-top:0;" download="atelier-outfit-anatomy-3x4.png" data-i18n="downloadProofBtn">⬇️ Download 3:4 Card PNG</a>
       </div>
+      <div class="modal-funnel-bar">
+        <span data-i18n="cardFunnelPrompt">✨ Want AI personal color, frame-fit &amp; hairstyle diagnosis for your face?</span>
+        <a class="modal-funnel-link" href="https://looknotes.ai/tools/styling-lab?ref=atelier-card" target="_blank" rel="noopener" data-i18n="cardFunnelCta">Try LookNotes Styling Lab →</a>
+      </div>
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=34"></script>
+  <script type="module" src="./app.js?v=35"></script>
 </body>
 </html>

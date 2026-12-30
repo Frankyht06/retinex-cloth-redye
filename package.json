@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Open-source 2.5D virtual try-on & multi-piece outfit color studio (ΔE = 0 face lock, ~310-line zero-dep CIELAB + Retinex Canvas 2D TS core, 60fps, optional BYOK).",
   "license": "MIT",
-  "homepage": "https://frankyht06.github.io/retinex-cloth-redye/",
+  "homepage": "https://atelier.looknotes.ai",
   "repository": {
     "type": "git",
     "url": "https://github.com/Frankyht06/retinex-cloth-redye.git"
