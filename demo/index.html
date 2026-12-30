@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.5D Try-On Atelier · 60fps Optical Draft → Full-Body Outfit Render</title>
+  <style>
+    :root {
+      --bg-page: #efe8dc;
+      --ink: #26201a;
+      --muted: #615447;
+      --surface: #fdfaf3;
+      --surface-alt: #ede4d5;
+      --surface-card: #f7f2e7;
+      --surface-chip: #f6f0e4;
+      --border: #968471;
+      --border-soft: #c6b6a2;
+      --accent: #ad4628;
+      --accent-hover: #963a1f;
+      --accent-soft: #fbe6dc;
+      --forest: #1e5945;
+      --forest-soft: #eaf3ee;
+      --danger: #a83324;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Courier, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      background-image:
+        linear-gradient(to right, rgba(92, 78, 62, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(92, 78, 62, 0.09) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font-family: var(--sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 14px 34px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    html[lang^="zh"] .sub-title,
+    html[lang^="zh"] .curtain-tag {
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+    .title-group {
+      min-width: 0;
+    }
+    .issue-kicker {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 750;
+      margin-bottom: 2px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: clamp(1.14rem, 2vw, 1.38rem);
+      font-weight: 760;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .title-sub {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+      background: var(--surface);
+      font-weight: 660;
+      letter-spacing: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+      padding: 2px;
+      gap: 2px;
+      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.14);
+    }
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 760;
+      padding: 3.5px 9px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .telemetry {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.7rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      padding: 5px 10px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--forest);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       TOP GLOBAL 2-STAGE WORKFLOW PIPELINE STEPPER
+       Preserves exact Atelier ticket look while minmax(0, 1fr) prevents overflow!
+       ===================================================================== */
+    .pipeline-rail {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 6px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      box-shadow: 3px 3px 0 rgba(38, 32, 26, 0.14);
+    }
+    @media (max-width: 760px) {
+      .pipeline-rail {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .pipeline-arrow { display: none; }
+    }
+    .step-tab {
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      border: 1.5px dashed transparent;
+      background: rgba(253, 250, 243, 0.65);
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .step-tab:hover {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    .step-tab.active {
+      background: var(--ink);
+      color: #fdfaf3;
+      border: 1.5px solid var(--ink);
+      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.28);
+    }
+    .step-tab.is-stage2.active {
+      background: var(--accent);
+      border-color: var(--ink);
+    }
+    .step-tab-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .step-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 3px;
+      background: rgba(38, 32, 26, 0.11);
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .step-tab.active .step-num {
+      background: rgba(0, 0, 0, 0.26);
+      color: #ffffff;
+    }
+    .step-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1;
+    }
+    .step-title {
+      font-size: 0.81rem;
+      font-weight: 760;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-sub {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-tab.active .step-sub {
+      color: rgba(253, 250, 243, 0.88);
+    }
+    .step-badge {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 750;
+      padding: 2.5px 7px;
+      border-radius: 3px;
+      border: 1px solid currentColor;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .step-tab.is-stage2:not(.active) .step-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .pipeline-arrow {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      padding: 0 2px;
+      user-select: none;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 412px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* LEFT: Polaroid & Washi-Tape Patternmaker Stage */
+    .stage-card {
+      position: relative;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 5px;
+      box-shadow: 0 12px 26px rgba(48, 36, 24, 0.1);
+      user-select: none;
+      margin-top: 4px;
+    }
+    .washi-tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1deg);
+      max-width: calc(100% - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: rgba(232, 213, 174, 0.96);
+      border-left: 2px dotted rgba(120, 98, 70, 0.42);
+      border-right: 2px dotted rgba(120, 98, 70, 0.42);
+      box-shadow: 0 2px 5px rgba(45, 32, 18, 0.13);
+      padding: 3px 15px;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 760;
+      letter-spacing: 0.06em;
+      color: #4d3c29;
+      z-index: 12;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .washi-tape.is-stage2 {
+      background: rgba(238, 185, 156, 0.96);
+      color: #541f10;
+    }
+
+    .stage-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 12px 10px;
+      background: var(--surface);
+      border-bottom: 1.5px dashed var(--border);
+      border-radius: 4px 4px 0 0;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      background: var(--surface-alt);
+      padding: 3px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      max-width: 100%;
+    }
+    .preset-pills button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 660;
+      padding: 5px 9px;
+      border-radius: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .preset-pills button:hover { color: var(--ink); }
+    .preset-pills button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(55, 42, 28, 0.14);
+    }
+
+    .xray-toggle {
+      appearance: none;
+      border: 1px dashed var(--ink);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .xray-toggle.active {
+      background: var(--forest);
+      border-style: solid;
+      color: #ffffff;
+    }
+
+    .upload-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 3px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1.5px solid var(--ink);
+      font-size: 0.76rem;
+      font-weight: 720;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.88);
+      transition: transform 0.1s ease;
+      white-space: nowrap;
+    }
+    .upload-cta:hover { transform: translate(-1px, -1px); }
+    .upload-cta input { display: none; }
+
+    .canvas-mat {
+      padding: 11px 12px 12px;
+      background: #fffdf9;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 880 / 604;
+      cursor: ew-resize;
+      touch-action: none;
+      display: block;
+      background: #efe9de;
+      border: 1px solid rgba(42, 35, 29, 0.22);
+      overflow: hidden;
+      transition: aspect-ratio 0.16s ease;
+    }
+    .canvas-wrap.is-fullbody {
+      aspect-ratio: 880 / 696;
+      cursor: pointer;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .developing-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 13px;
+      background: rgba(27, 22, 18, 0.93);
+      border: 1.5px solid #e8b57d;
+      border-radius: 4px;
+      color: #fdf7ec;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+      z-index: 12;
+      white-space: nowrap;
+      max-width: calc(100% - 24px);
+    }
+    .developing-hud.visible { display: inline-flex; }
+    .dev-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      animation: devPulse 0.95s ease-in-out infinite alternate;
+      flex-shrink: 0;
+    }
+    @keyframes devPulse {
+      from { opacity: 0.45; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1.12); }
+    }
+    .dev-timer {
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 2px;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .split-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 28px;
+      margin-left: -14px;
+      cursor: ew-resize;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .split-line::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1.5px;
+      transform: translateX(-0.75px);
+      background: #fffdf8;
+      box-shadow: 0 0 0 1px rgba(23, 21, 19, 0.45);
+    }
+    .split-knob {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 3px;
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 2px 2px 0 rgba(23, 21, 19, 0.55);
+    }
+
+    .hud-pill {
+      position: absolute;
+      top: 10px;
+      max-width: calc(50% - 14px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 4px 9px;
+      border-radius: 3px;
+      font-size: clamp(0.64rem, 1.3vw, 0.71rem);
+      font-weight: 700;
+      font-family: var(--mono);
+      pointer-events: none;
+      letter-spacing: 0.01em;
+      z-index: 8;
+    }
+    .hud-left {
+      left: 10px;
+      background: rgba(252, 249, 242, 0.94);
+      border: 1px solid var(--ink);
+      color: var(--ink);
+    }
+    .hud-left.is-naive {
+      background: var(--danger);
+      border-color: #171513;
+      color: #ffffff;
+    }
+    .hud-left.is-duel {
+      background: rgba(74, 52, 34, 0.93);
+      border-color: #171513;
+      color: #fdf7ec;
+    }
+    .hud-right {
+      right: 10px;
+      background: rgba(27, 46, 38, 0.94);
+      border: 1px solid #171513;
+      color: #f4fbf7;
+    }
+
+    .status-toast {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100% - 20px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: rgba(252, 249, 242, 0.95);
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 660;
+      padding: 5px 11px;
+      border-radius: 3px;
+      pointer-events: none;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(42, 35, 29, 0.14);
+      z-index: 10;
+    }
+    .status-toast.visible { display: block; }
+
+    .drop-banner {
+      position: absolute;
+      inset: 12px;
+      border: 2px dashed var(--accent);
+      border-radius: 4px;
+      background: rgba(252, 249, 242, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--accent);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .stage-card.dragover .drop-banner { display: flex; }
+
+    /* Stage-Mounted Curtain Duel & Proof Bar */
+    .curtain-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-top: 1.5px dashed var(--border);
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .curtain-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .curtain-tag {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 750;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .curtain-seg {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      background: var(--surface-alt);
+      padding: 2.5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .curtain-seg .seg-btn {
+      padding: 4px 7px;
+      font-size: 0.7rem;
+    }
+    .curtain-pin-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      min-width: 0;
+    }
+    .pin-btn {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4.5px 8.5px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pin-btn:hover {
+      background: var(--accent);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .workflow-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-alt);
+      border-top: 1px solid rgba(150, 132, 113, 0.45);
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .workflow-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .piece-pills {
+      display: none;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface);
+      padding: 2px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+    .piece-pills.visible { display: inline-flex; }
+    .piece-pills button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 660;
+      padding: 4px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .piece-pills button.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .lock-badge {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--forest);
+      font-weight: 700;
+    }
+
+    .btn-proof {
+      appearance: none;
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5.5px 11px;
+      border-radius: 3px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.72);
+      transition: transform 0.1s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-proof:hover { transform: translate(-1px, -1px); }
+
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: var(--surface);
+      border-top: 1.5px dashed var(--border);
+      border-radius: 0 0 4px 4px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.68rem;
+      color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    /* =====================================================================
+       RIGHT COLUMN: STAGE 1 STYLING CARDS vs STAGE 2 INLINE DARKROOM
+       ===================================================================== */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 4px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .controls-stack.hidden {
+      display: none;
+    }
+
+    .zone-card {
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 5px;
+      overflow: hidden;
+      box-shadow: 3px 3px 0 rgba(38, 32, 26, 0.15);
+      min-width: 0;
+    }
+
+    .zone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6.5px 12px;
+      font-family: var(--mono);
+      color: #ffffff;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .zone-head-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.73rem;
+      font-weight: 760;
+      letter-spacing: 0.04em;
+      min-width: 0;
+    }
+    .zone-pill-num {
+      padding: 1.5px 5.5px;
+      border-radius: 2px;
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+    .zone-head-meta {
+      font-size: 0.67rem;
+      font-weight: 660;
+      color: rgba(255, 255, 255, 0.94);
+      white-space: nowrap;
+    }
+
+    .zone-presets .zone-head { background: #2b241e; }
+    .zone-accessories .zone-head { background: var(--forest); }
+    .zone-dye .zone-head { background: var(--accent); }
+
+    .zone-body {
+      padding: 10px 12px 11px;
+    }
+
+    /* ZONE 1: Presets */
+    .vibe-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
+    }
+    .vibe-btn {
+      min-width: 0;
+      appearance: none;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-card);
+      color: var(--ink);
+      font-family: var(--sans);
+      padding: 6px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform 0.08s ease, border-color 0.1s ease;
+    }
+    .vibe-btn:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+    .vibe-btn.active {
+      background: #2b241e;
+      color: #fdfaf3;
+      border-color: var(--ink);
+      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.35);
+    }
+    .vibe-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 0.76rem;
+      font-weight: 730;
+    }
+    .vibe-sub {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .vibe-btn.active .vibe-sub { color: #dfd3c0; }
+    .vibe-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+    .vibe-btn.active .vibe-dot { border-color: rgba(255, 255, 255, 0.75); }
+
+    /* ZONE 2: Accessories */
+    .sub-block + .sub-block {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-soft);
+    }
+    .sub-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 750;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+    }
+    .sub-title span.sub-val {
+      color: var(--forest);
+      font-weight: 750;
+    }
+
+    .sub-title-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-upload-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2.5px 7.5px;
+      border-radius: 3px;
+      border: 1px solid var(--forest);
+      background: var(--forest-soft);
+      color: var(--forest);
+      font-family: var(--sans);
+      font-size: 0.67rem;
+      font-weight: 730;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      transition: background 0.1s ease, color 0.1s ease;
+    }
+    .mini-upload-lbl:hover {
+      background: var(--forest);
+      color: #ffffff;
+    }
+    .mini-upload-lbl input { display: none; }
+    .custom-sku-chip {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+      padding: 4px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-chip);
+      cursor: pointer;
+      font-size: 0.69rem;
+      font-weight: 680;
+      color: var(--ink);
+      width: 100%;
+      justify-content: space-between;
+    }
+    .custom-sku-chip.visible { display: flex; }
+    .custom-sku-chip.active {
+      background: var(--forest);
+      border-color: var(--ink);
+      color: #ffffff;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+    .custom-sku-thumb {
+      height: 18px;
+      max-width: 54px;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 2px;
+      padding: 1px 3px;
+    }
+    .custom-sku-meta {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+    }
+    .frame-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .frame-card-btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-chip);
+      color: var(--ink);
+      border-radius: 3px;
+      padding: 5px 2px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      font-weight: 660;
+      min-width: 0;
+    }
+    .frame-card-btn:hover { border-color: var(--ink); }
+    .frame-card-btn.active {
+      background: var(--forest);
+      border-color: var(--ink);
+      color: #ffffff;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+    .frame-glyph {
+      font-size: 0.8rem;
+      line-height: 1;
+      font-family: var(--mono);
+    }
+
+    .fit-nudge-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 3.5px 8px;
+      background: var(--surface-alt);
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.67rem;
+      color: var(--ink);
+    }
+    .fit-nudge-row.visible { display: flex; }
+    .fit-nudge-row label { cursor: pointer; }
+    .fit-nudge-row input[type="range"] {
+      flex: 1;
+      min-width: 56px;
+      accent-color: var(--forest);
+      height: 14px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .metal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .metal-btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-chip);
+      color: var(--ink);
+      border-radius: 3px;
+      padding: 5.5px 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: var(--sans);
+      font-size: 0.71rem;
+      font-weight: 660;
+      min-width: 0;
+    }
+    .metal-btn:hover { border-color: var(--ink); }
+    .metal-btn.active {
+      background: var(--forest);
+      border-color: var(--ink);
+      color: #ffffff;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+    .metal-orb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+    }
+    .orb-none { background: transparent; border-style: dashed; }
+    .orb-silver { background: radial-gradient(circle at 32% 30%, #ffffff, #aeb7c4 58%, #5e6673); }
+    .orb-gold { background: radial-gradient(circle at 32% 30%, #fff7d8, #deb258 58%, #7f5c1e); }
+    .orb-pearl { background: radial-gradient(circle at 32% 30%, #ffffff, #f3e9db 62%, #ab9c8b); }
+
+    /* ZONE 3: Garment Dye — Woven Fabric Swatches & Stitched Borders Restored! */
+    .dye-active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.26);
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-size: 0.67rem;
+      font-weight: 700;
+    }
+    .dye-chip-box {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .swatch {
+      position: relative;
+      height: 28px;
+      border-radius: 3px;
+      border: 1.5px dashed rgba(42, 35, 29, 0.52);
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.11) 0px,
+        rgba(255, 255, 255, 0.11) 1.5px,
+        transparent 1.5px,
+        transparent 4px
+      );
+      background-blend-mode: overlay;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .swatch:hover { transform: translate(-1px, -1px); }
+    .swatch.active {
+      transform: translate(-2px, -2px);
+      border-style: solid;
+      border-color: var(--ink);
+      box-shadow: 2.5px 2.5px 0px var(--ink);
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .spectrum-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .slider-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.68rem;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-weight: 680;
+    }
+    .slider-line label.lbl {
+      width: 42px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    input[type="range"].hue-slider,
+    input[type="range"].tone-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      min-width: 0;
+      height: 11px;
+      border-radius: 2px;
+      cursor: pointer;
+      border: 1px solid var(--ink);
+    }
+    input[type="range"].hue-slider {
+      background-image: linear-gradient(
+        to right,
+        #ff3b30 0%,
+        #ff9500 17%,
+        #ffcc00 33%,
+        #34c759 50%,
+        #00c7be 66%,
+        #007aff 83%,
+        #af52de 92%,
+        #ff2d55 100%
+      );
+    }
+    input[type="range"].tone-slider {
+      background-image: linear-gradient(to right, #141820 0%, #1f6e58 50%, #f1f5f9 100%);
+    }
+    input[type="range"].hue-slider::-webkit-slider-thumb,
+    input[type="range"].tone-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 2px;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .hex-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      min-width: 0;
+    }
+    input[type="color"] {
+      appearance: none;
+      width: 32px;
+      height: 26px;
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+      background: var(--surface);
+      padding: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    input[type="text"].hex-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3.5px 8px;
+      min-width: 0;
+    }
+    .lab-readout {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.67rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: 3px;
+      border: 1px solid var(--border-soft);
+    }
+    button.seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 660;
+      padding: 4.5px 5px;
+      border-radius: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    button.seg-btn:hover { color: var(--ink); }
+    button.seg-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    button.seg-btn.active.warn { background: var(--danger); color: #ffffff; }
+    button.seg-btn.active.duel { background: var(--accent); color: #ffffff; }
+    .zone-dye .seg-row button.seg-btn.active { background: var(--accent); color: #ffffff; }
+
+    /* =====================================================================
+       PROMINENT STAGE 1 → STAGE 2 HANDOFF TICKET (Tactile Stamp Ticket!)
+       ===================================================================== */
+    .next-stage-ticket {
+      background: linear-gradient(135deg, #fff6ec 0%, #fbe6d4 100%);
+      border: 2px solid var(--ink);
+      border-radius: 5px;
+      padding: 10px 12px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 760;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .ticket-recipe {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ticket-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      border: 1px solid var(--ink);
+      flex-shrink: 0;
+    }
+    .go-stage2-cta {
+      appearance: none;
+      width: 100%;
+      border: 1.5px solid var(--ink);
+      background: var(--accent);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 0.81rem;
+      font-weight: 780;
+      padding: 9px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.1s ease, background-color 0.1s ease;
+    }
+    .go-stage2-cta:hover {
+      transform: translate(-1px, -1px);
+      background: var(--accent-hover);
+    }
+
+    /* =====================================================================
+       INLINE STAGE 2 DARKROOM PANEL
+       ===================================================================== */
+    .stage2-recipe-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .s2-recipe-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .s2-big-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1.5px solid var(--ink);
+      flex-shrink: 0;
+    }
+    .s2-recipe-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .s2-recipe-main {
+      font-size: 0.77rem;
+      font-weight: 750;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .s2-recipe-sub {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .back-stage1-btn {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 750;
+      padding: 5px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .back-stage1-btn:hover { background: var(--ink); color: #ffffff; }
+
+    .byok-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .s2-pieces-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .s2-piece-chip {
+      appearance: none;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-card);
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 6px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--sans);
+      text-align: left;
+      transition: transform 0.08s ease, border-color 0.1s ease;
+      min-width: 0;
+    }
+    .s2-piece-chip:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+    .s2-piece-chip.active {
+      background: #2b241e;
+      color: #fdfaf3;
+      border-color: var(--ink);
+      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.34);
+    }
+    .s2-piece-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .s2-piece-name {
+      font-size: 0.75rem;
+      font-weight: 740;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .s2-piece-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .s2-piece-tag {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+    .s2-piece-chip.active .s2-piece-tag {
+      color: #dfd3c0;
+    }
+    .s2-piece-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1.5px solid rgba(38, 32, 26, 0.65);
+      flex-shrink: 0;
+    }
+    .s2-piece-chip.active .s2-piece-dot {
+      border-color: rgba(255, 255, 255, 0.85);
+    }
+
+    .s2-fabric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .s2-fab-btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-chip);
+      color: var(--ink);
+      border-radius: 3px;
+      padding: 5px 4px;
+      font-family: var(--sans);
+      font-size: 0.69rem;
+      font-weight: 660;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .s2-fab-btn:hover { border-color: var(--ink); }
+    .s2-fab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--ink);
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+
+    .s2-reset-piece-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(0, 0, 0, 0.24);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2.5px 7px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .s2-reset-piece-btn:hover {
+      background: rgba(0, 0, 0, 0.42);
+    }
+
+    .s2-recipe-summary-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .s2-sub-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .s2-sec-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-chip);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 680;
+      padding: 6px 9px;
+      border-radius: 3px;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+    .s2-sec-btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--surface-alt);
+    }
+    .s2-sec-btn:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .s2-sil-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .s2-sil-select {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 5px 6px;
+      font-family: var(--sans);
+      font-size: 0.71rem;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .zero-key-banner {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border-radius: 4px;
+      background: var(--forest-soft);
+      border: 1px solid var(--forest);
+      color: var(--forest);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 740;
+      line-height: 1.35;
+    }
+    .zero-key-banner.visible { display: flex; }
+    .zk-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #187a57;
+      flex-shrink: 0;
+    }
+
+    .byok-drawer {
+      border: 1px dashed var(--border-soft);
+      border-radius: 4px;
+      background: #faf6ed;
+      padding: 6px 9px;
+    }
+    .byok-drawer summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 750;
+      color: var(--muted);
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .byok-drawer summary::-webkit-details-marker { display: none; }
+    .byok-drawer summary::after {
+      content: "▾";
+      font-size: 0.74rem;
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+    .byok-drawer[open] summary {
+      color: var(--ink);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #d8cab7;
+    }
+    .byok-drawer[open] summary::after {
+      transform: rotate(180deg);
+    }
+    .byok-drawer-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .byok-two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 7px;
+    }
+    @media (max-width: 460px) {
+      .byok-two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .s2-prov-badge {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 730;
+      color: var(--forest);
+      background: var(--forest-soft);
+      border: 1px solid rgba(30, 89, 69, 0.45);
+      padding: 3px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .seg-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .field-group label {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 750;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .field-group select,
+    .field-group input {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 3px;
+      padding: 7px 9px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--ink);
+      width: 100%;
+    }
+    .byok-privacy {
+      font-size: 0.71rem;
+      color: var(--muted);
+      line-height: 1.45;
+      background: var(--surface-card);
+      padding: 7px 9px;
+      border-radius: 3px;
+      border-left: 3px solid var(--accent);
+    }
+    .bake-run-btn {
+      appearance: none;
+      width: 100%;
+      border: 1.5px solid var(--ink);
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 780;
+      font-size: 0.81rem;
+      padding: 10px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.1s ease;
+    }
+    .bake-run-btn:hover:not(:disabled) { transform: translate(-1px, -1px); }
+    .bake-run-btn:disabled { opacity: 0.6; cursor: wait; }
+    .bake-status {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+
+    .main-site-funnel {
+      padding: 12px 13px;
+      background: #ecf4ef;
+      border: 1.5px solid var(--forest);
+      border-radius: 5px;
+      font-size: 0.75rem;
+      line-height: 1.48;
+      color: var(--ink);
+      box-shadow: 3px 3px 0 rgba(30, 89, 69, 0.18);
+      min-width: 0;
+    }
+    .main-site-funnel .funnel-title {
+      color: var(--forest);
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 780;
+      font-size: 0.79rem;
+    }
+    .funnel-cta {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--forest);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 760;
+      font-size: 0.76rem;
+      border-radius: 3px;
+      border: 1.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* 3:4 Editorial Lookbook Card Studio Modal (Safe Reflow on Narrow & Mobile Screens) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 25, 19, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: min(720px, calc(100vw - 24px));
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      box-shadow: 8px 8px 0 rgba(32, 25, 19, 0.85);
+      padding: clamp(12px, 2.5vw, 16px) clamp(13px, 3vw, 18px);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px dashed var(--border);
+      min-width: 0;
+    }
+    .modal-head h2 {
+      margin: 0;
+      min-width: 0;
+      flex: 1;
+      font-family: var(--mono);
+      font-size: clamp(0.84rem, 2.2vw, 0.96rem);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .modal-close {
+      appearance: none;
+      flex-shrink: 0;
+      border: 1.5px solid var(--ink);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .card-tpl-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 640px) {
+      .card-tpl-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .card-tpl-btn {
+      appearance: none;
+      min-width: 0;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-chip);
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-family: var(--sans);
+      font-size: 0.73rem;
+      font-weight: 730;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.08s ease, border-color 0.1s ease;
+    }
+    .card-tpl-btn:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+    .card-tpl-btn.active {
+      background: #2b241e;
+      color: #fdfaf3;
+      border-color: var(--ink);
+      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.34);
+    }
+    .bake-preview-frame {
+      background: var(--surface-alt);
+      border: 1.5px dashed var(--border);
+      border-radius: 4px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .bake-preview-frame img {
+      max-height: 62vh;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      display: block;
+      border-radius: 3px;
+      border: 1px solid rgba(42, 35, 29, 0.25);
+      box-shadow: 0 8px 22px rgba(32, 24, 16, 0.16);
+    }
+    .modal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 11px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .modal-meta {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--muted);
+    }
+
+    /* Enlarge tap targets ONLY on actual touch devices (pointer: coarse), NEVER bloating desktop split-screen panes! */
+    @media (pointer: coarse) {
+      .lang-btn,
+      .preset-pills button,
+      .xray-toggle,
+      .upload-cta,
+      .curtain-seg .seg-btn,
+      .pin-btn,
+      .piece-pills button,
+      .btn-proof,
+      .vibe-btn,
+      .mini-upload-lbl,
+      .frame-card-btn,
+      .metal-btn,
+      .swatch,
+      button.seg-btn,
+      .go-stage2-cta,
+      .back-stage1-btn,
+      .s2-piece-chip,
+      .s2-fab-btn,
+      .s2-sec-btn,
+      .bake-run-btn,
+      .funnel-cta,
+      .modal-close,
+      .card-tpl-btn {
+        min-height: 42px;
+      }
+      .swatches {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0s !important;
+        transition-duration: 0s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <div class="issue-kicker" data-i18n="kicker">OPEN-SOURCE 2.5D OPTICAL TRY-ON WORKFLOW</div>
+      <h1>
+        <span data-i18n="appTitle">2.5D Try-On Atelier</span>
+        <span class="title-sub" data-i18n="appSub">ΔE = 0 FACE LOCK · ~300 LOC RETINEX CORE · MIT</span>
+      </h1>
+    </div>
+    <div class="header-right">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+      <div class="telemetry">
+        <span class="dot-live" aria-hidden="true"></span>
+        <span id="perfReadout">2.4 ms / frame · 60 fps</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOP GLOBAL 2-STAGE WORKFLOW PIPELINE BAR -->
+  <nav class="pipeline-rail" aria-label="2.5D Try-On Workflow Stages">
+    <button type="button" class="step-tab active" id="navStage1Btn" aria-pressed="true">
+      <span class="step-tab-left">
+        <span class="step-num">STAGE 1</span>
+        <span class="step-text-wrap">
+          <span class="step-title" data-i18n="s1Title">60fps 2.5D Optical Styling Draft</span>
+          <span class="step-sub" data-i18n="s1Sub">Eyewear + Ear Metal + CIELAB Retinex Dye · 0 Token</span>
+        </span>
+      </span>
+      <span class="step-badge" data-i18n="s1Badge">FREE LOCAL</span>
+    </button>
+
+    <span class="pipeline-arrow" aria-hidden="true">──▶</span>
+
+    <button type="button" class="step-tab is-stage2" id="navStage2Btn" aria-pressed="false">
+      <span class="step-tab-left">
+        <span class="step-num">STAGE 2</span>
+        <span class="step-text-wrap">
+          <span class="step-title" data-i18n="s2Title">✂️ Full-Body Piece Deconstruction &amp; AI Outfit Render</span>
+          <span class="step-sub" data-i18n="s2Sub">Multi-Piece Dye &amp; Weave · Qwen · Seedream · Gemini (BYOK)</span>
+        </span>
+      </span>
+      <span class="step-badge" data-i18n="s2Badge">FULL-BODY →</span>
+    </button>
+  </nav>
+
+  <main class="shell">
+    <!-- LEFT: Persistent Main Polaroid Stage -->
+    <section class="stage-card" id="stageCard" aria-label="Interactive Try-On Stage">
+      <div class="washi-tape" id="washiTape">STAGE 1 · 60FPS 2.5D OPTICAL TRY-ON DRAFT</div>
+
+      <div class="stage-topbar">
+        <div class="topbar-left">
+          <div class="preset-pills" id="benchGroup" role="group" aria-label="Model Presets">
+            <button type="button" class="active" data-bench="ivory" data-i18n="benchIvory" aria-pressed="true">Ivory Tee</button>
+            <button type="button" data-bench="jet-black" data-i18n="benchBlack" aria-pressed="false">Black Knit</button>
+            <button type="button" data-bench="heather" data-i18n="benchHeather" aria-pressed="false">Heather Top</button>
+          </div>
+          <button type="button" class="xray-toggle" id="xrayBtn" data-i18n="xrayBtn" aria-pressed="false">🔬 2.5D X-Ray</button>
+        </div>
+        <label class="upload-cta" for="fileInput">
+          <input type="file" id="fileInput" accept="image/*" aria-label="Upload Your Portrait" />
+          <span data-i18n="uploadBtn">📷 Upload Your Portrait</span>
+        </label>
+      </div>
+
+      <div class="canvas-mat">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="stageCanvas" width="880" height="604" role="img" aria-label="2.5D Optical Try-On Preview Canvas"></canvas>
+          <div class="split-line" id="splitLine" style="left: 46%;" aria-hidden="true">
+            <div class="split-knob">⇄</div>
+          </div>
+          <div class="hud-pill hud-left" id="hudLeft">BEFORE · Untouched Face</div>
+          <div class="hud-pill hud-right" id="hudRight">✓ 2.5D Look · Titanium + Navy</div>
+          <div class="developing-hud" id="developingHud" role="status" aria-live="polite">
+            <span class="dev-dot" aria-hidden="true"></span>
+            <span id="developingText" style="overflow:hidden; text-overflow:ellipsis;">Developing 3D studio refraction &amp; yarn fibers...</span>
+            <span class="dev-timer" id="developingTimer">0.0s</span>
+          </div>
+          <div class="status-toast" id="statusToast" role="status" aria-live="polite">Auto-framing portrait &amp; 2.5D layers...</div>
+          <div class="drop-banner" data-i18n="dropBanner">Drop Frontal Portrait for 60fps 2.5D Try-On</div>
+        </div>
+      </div>
+
+      <!-- Curtain Comparison Control (Stage 1) -->
+      <div class="curtain-bar" id="stage1CurtainBar">
+        <div class="curtain-left">
+          <span class="curtain-tag" data-i18n="curtainTag">⇄ Curtain:</span>
+          <div class="curtain-seg" id="modeGroup" role="group" aria-label="Curtain Comparison Mode">
+            <button type="button" class="seg-btn active" data-mode="before" data-i18n="modeBefore" aria-pressed="true">Original Face</button>
+            <button type="button" class="seg-btn" data-mode="duel" data-i18n="modeDuel" aria-pressed="false">⚔️ Look A vs B</button>
+            <button type="button" class="seg-btn" data-mode="naive-hsl" data-i18n="modeHsl" aria-pressed="false">✕ Naive HSL</button>
+          </div>
+        </div>
+        <div class="curtain-pin-wrap">
+          <span id="pinnedSummary">A: Terracotta · Tortoise</span>
+          <button type="button" class="pin-btn" id="pinLookBtn" data-i18n="pinBtn">📌 Pin Right → Left</button>
+        </div>
+      </div>
+
+      <!-- Full-Body Multi-Piece Deconstruction & Comparison Bar (Stage 2) -->
+      <div class="curtain-bar" id="stage2ViewBar" style="display:none;">
+        <div class="curtain-left">
+          <span class="curtain-tag" data-i18n="s2ViewTag">✂️ Full-Body:</span>
+          <div class="curtain-seg" id="s2ViewGroup" role="group" aria-label="Stage 2 View Mode">
+            <button type="button" class="seg-btn active" data-s2view="draft" data-i18n="s2ViewDraft" aria-pressed="true">🎨 Multi-Piece Dye</button>
+            <button type="button" class="seg-btn" data-s2view="split-draft" data-i18n="s2ViewSplitDraft" aria-pressed="false">⇄ Draft vs ✨ AI</button>
+            <button type="button" class="seg-btn" data-s2view="full-baked" data-i18n="s2ViewFull" aria-pressed="false">✨ Full AI Outfit</button>
+          </div>
+        </div>
+        <div class="curtain-pin-wrap">
+          <button type="button" class="pin-btn" id="toggleCalloutsBtn" data-i18n="toggleCalloutsBtn" aria-pressed="true">🏷️ Hide Tags</button>
+          <span class="s2-prov-badge" id="s2ProvenanceBadge">✂️ 4 Pieces Ready</span>
+        </div>
+      </div>
+
+      <div class="workflow-bar">
+        <div class="workflow-left">
+          <div class="piece-pills" id="garmentPiecesBar" role="group" aria-label="Detected Portrait Garments"></div>
+          <span class="lock-badge" id="lockBadge">✓ Skin &amp; Face Pixels 100% Unaltered (ΔE = 0.00)</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <a id="downloadBakedLink" class="btn-proof" style="display:none; text-decoration:none; background:var(--forest); color:#fff;" download="atelier-stage2-baked.png">⬇️ Download Baked</a>
+          <button type="button" class="btn-proof" id="saveProofBtn" data-i18n="saveProofBtn">📇 Export 3:4 Lookbook Card</button>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <span id="albedoReadout">Intrinsic Reference Albedo: 78.9% (High-Albedo White Stripping Active)</span>
+        <span data-i18n="footerRight">Drag ⇄ curtain across face · Zero GPU / Zero Upload</span>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL A: STAGE 1 STYLING ZONES -->
+    <aside class="controls-stack" id="stage1Controls" aria-label="Stage 1 Optical Styling Controls">
+      <!-- CARD 1: Quick Vibe Presets -->
+      <section class="zone-card zone-presets">
+        <div class="zone-head">
+          <div class="zone-head-left">
+            <span class="zone-pill-num">01</span>
+            <span data-i18n="z1Title">⚡ QUICK PRESETS</span>
+          </div>
+          <span class="zone-head-meta" data-i18n="z1Meta">1-Click Full Look</span>
+        </div>
+        <div class="zone-body">
+          <div class="vibe-grid" id="vibeGrid" role="group" aria-label="Quick Styling Presets"></div>
+        </div>
+      </section>
+
+      <!-- CARD 2: 2.5D Accessories -->
+      <section class="zone-card zone-accessories">
+        <div class="zone-head">
+          <div class="zone-head-left">
+            <span class="zone-pill-num">02</span>
+            <span data-i18n="z2Title">👓 2.5D ACCESSORIES</span>
+          </div>
+          <span class="zone-head-meta" id="accessoryReadout">Titanium · Silver</span>
+        </div>
+        <div class="zone-body">
+          <div class="sub-block">
+            <div class="sub-title">
+              <span data-i18n="eyewearHeading">Eyewear Frame</span>
+              <span class="sub-title-right">
+                <span class="sub-val" id="eyewearActiveLabel">Silver Titanium</span>
+                <label class="mini-upload-lbl" for="customEyewearInput" title="Upload white-background product screenshot or transparent PNG">
+                  <input type="file" id="customEyewearInput" accept="image/*" aria-label="Upload Custom Eyewear Image" />
+                  <span data-i18n="uploadFrameBtn">+ Upload</span>
+                </label>
+              </span>
+            </div>
+            <div class="frame-grid" id="eyewearGroup" role="group" aria-label="Eyewear Frame Styles">
+              <button type="button" class="frame-card-btn" data-eyewear="none" aria-pressed="false">
+                <span class="frame-glyph" aria-hidden="true">∅</span>
+                <span data-i18n="frNone">None</span>
+              </button>
+              <button type="button" class="frame-card-btn active" data-eyewear="titanium" aria-pressed="true">
+                <span class="frame-glyph" aria-hidden="true">◯-◯</span>
+                <span data-i18n="frTitanium">Titanium</span>
+              </button>
+              <button type="button" class="frame-card-btn" data-eyewear="tortoise" aria-pressed="false">
+                <span class="frame-glyph" aria-hidden="true">◉-◉</span>
+                <span data-i18n="frTortoise">Tortoise</span>
+              </button>
+              <button type="button" class="frame-card-btn" data-eyewear="champagne" aria-pressed="false">
+                <span class="frame-glyph" aria-hidden="true">⬡-⬡</span>
+                <span data-i18n="frGoldWire">Gold Wire</span>
+              </button>
+              <button type="button" class="frame-card-btn" data-eyewear="obsidian" aria-pressed="false">
+                <span class="frame-glyph" aria-hidden="true">▭-▭</span>
+                <span data-i18n="frJet">Jet Frame</span>
+              </button>
+            </div>
+            <button type="button" class="custom-sku-chip" id="customEyewearChip" data-eyewear="custom" aria-pressed="false">
+              <span style="display:inline-flex; align-items:center; gap:6px;">
+                <img id="customEyewearThumb" class="custom-sku-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Uploaded Custom Frame" />
+                <span data-i18n="customFrameChip">✓ Uploaded Custom Frame</span>
+              </span>
+              <span class="custom-sku-meta">2.5D CUTOUT</span>
+            </button>
+            <div class="fit-nudge-row visible" id="fitNudgeRow">
+              <label for="frameScaleSlider" data-i18n="frameSizeLbl">Size</label>
+              <input type="range" id="frameScaleSlider" min="76" max="128" value="100" aria-label="Eyewear Frame Size" />
+              <span id="frameScaleVal">100%</span>
+              <label for="frameOffsetSlider" data-i18n="framePosLbl" style="margin-left:4px;">Y</label>
+              <input type="range" id="frameOffsetSlider" min="-18" max="18" value="0" style="max-width:68px;" aria-label="Eyewear Vertical Offset" />
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-title">
+              <span data-i18n="earHeading">Ear Jewelry Finish</span>
+              <span class="sub-title-right">
+                <span class="sub-val" id="earringActiveLabel">Brushed Silver</span>
+                <label class="mini-upload-lbl" for="customEarringInput" title="Upload white-background earring screenshot or transparent PNG">
+                  <input type="file" id="customEarringInput" accept="image/*" aria-label="Upload Custom Earring Image" />
+                  <span data-i18n="uploadEarBtn">+ Upload</span>
+                </label>
+              </span>
+            </div>
+            <div class="metal-grid" id="earringGroup" role="group" aria-label="Ear Jewelry Styles">
+              <button type="button" class="metal-btn" data-earring="none" aria-pressed="false">
+                <span class="metal-orb orb-none" aria-hidden="true"></span>
+                <span data-i18n="erNone">Bare</span>
+              </button>
+              <button type="button" class="metal-btn active" data-earring="silver" aria-pressed="true">
+                <span class="metal-orb orb-silver" aria-hidden="true"></span>
+                <span data-i18n="erSilver">Silver</span>
+              </button>
+              <button type="button" class="metal-btn" data-earring="gold" aria-pressed="false">
+                <span class="metal-orb orb-gold" aria-hidden="true"></span>
+                <span data-i18n="erGold">Gold</span>
+              </button>
+              <button type="button" class="metal-btn" data-earring="pearl" aria-pressed="false">
+                <span class="metal-orb orb-pearl" aria-hidden="true"></span>
+                <span data-i18n="erPearl">Pearl</span>
+              </button>
+            </div>
+            <button type="button" class="custom-sku-chip" id="customEarringChip" data-earring="custom" aria-pressed="false">
+              <span style="display:inline-flex; align-items:center; gap:6px;">
+                <img id="customEarringThumb" class="custom-sku-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Uploaded Custom Earring" />
+                <span data-i18n="customEarChip">✓ Uploaded Custom Earring</span>
+              </span>
+              <span class="custom-sku-meta">2.5D CUTOUT</span>
+            </button>
+            <div class="fit-nudge-row visible" id="earringFitRow">
+              <label for="earringScaleSlider" data-i18n="earSizeLbl">Earring Size</label>
+              <input type="range" id="earringScaleSlider" min="65" max="185" value="100" aria-label="Earring Size" />
+              <span id="earringScaleVal">100%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 3: Garment Dye & Weave -->
+      <section class="zone-card zone-dye">
+        <div class="zone-head">
+          <div class="zone-head-left">
+            <span class="zone-pill-num">03</span>
+            <span data-i18n="z3Title">🎨 GARMENT DYE &amp; WEAVE</span>
+          </div>
+          <span class="dye-active-chip">
+            <span class="dye-chip-box" id="headerDyeBox" style="background-color:#1E3A5F;"></span>
+            <span id="swatchName">Midnight Navy</span>
+          </span>
+        </div>
+        <div class="zone-body">
+          <div class="swatches" id="swatchGrid" role="group" aria-label="Garment Color Swatches"></div>
+
+          <div class="spectrum-box">
+            <div class="slider-line">
+              <label class="lbl" for="hueSlider">HUE</label>
+              <input type="range" class="hue-slider" id="hueSlider" min="0" max="360" value="214" aria-label="Garment Hue" />
+            </div>
+            <div class="slider-line">
+              <label class="lbl" for="toneSlider">SHADE</label>
+              <input type="range" class="tone-slider" id="toneSlider" min="14" max="88" value="25" aria-label="Garment Shade Lightness" />
+            </div>
+            <div class="hex-row">
+              <input type="color" id="colorPicker" value="#1e3a5f" aria-label="Target hex color picker" />
+              <input type="text" class="hex-input" id="hexInput" value="#1E3A5F" maxlength="7" spellcheck="false" aria-label="Target hex color code" />
+              <span class="lab-readout" id="labReadout">L* 24 a* 3 b* -25</span>
+            </div>
+          </div>
+
+          <div class="sub-block" style="margin-top:8px; padding-top:7px;">
+            <div class="sub-title" style="margin-bottom:4px;">
+              <span data-i18n="weaveHeading">Fabric BRDF Weave</span>
+            </div>
+            <div class="seg-row" id="fabricGroup" role="group" aria-label="Fabric BRDF Weave">
+              <button type="button" class="seg-btn active" data-fabric="matte-knit" data-i18n="fabKnit" aria-pressed="true">Matte Knit</button>
+              <button type="button" class="seg-btn" data-fabric="silk-satin" data-i18n="fabSilk" aria-pressed="false">Silk Satin</button>
+              <button type="button" class="seg-btn" data-fabric="woven-linen" data-i18n="fabLinen" aria-pressed="false">Woven Linen</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NATURAL HAND-FLOW CLIMAX: Stage 1 → Stage 2 Handoff Ticket -->
+      <section class="next-stage-ticket" aria-label="Stage 2 Full-Body Upgrade">
+        <div class="ticket-top">
+          <span data-i18n="ticketKicker">NEXT STEP · UNLOCK FULL-BODY MULTI-PIECE DYE</span>
+          <span>STAGE 1 → 2</span>
+        </div>
+        <div class="ticket-recipe">
+          <span class="ticket-swatch" id="ticketSwatch" style="background-color:#1E3A5F;"></span>
+          <span id="ticketRecipeText">Draft: Midnight Navy · Titanium · Silver</span>
+        </div>
+        <button type="button" class="go-stage2-cta" id="openStage2Btn">
+          <span data-i18n="goStage2Btn">🪄 Continue to Stage 2 · Full-Body Deconstruction &amp; Render</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </section>
+    </aside>
+
+    <!-- RIGHT PANEL B: STAGE 2 FULL-BODY MULTI-PIECE DECONSTRUCTION & AI RENDER -->
+    <aside class="controls-stack hidden" id="stage2Controls" aria-label="Stage 2 Full-Body Outfit Controls">
+      <!-- S2 CARD 01: Detected Garment Pieces (Free-form Deconstruction) -->
+      <section class="zone-card zone-presets">
+        <div class="zone-head">
+          <div class="zone-head-left">
+            <span class="zone-pill-num">01</span>
+            <span data-i18n="s2Card1Title">✂️ OUTFIT PIECE DECONSTRUCTION</span>
+          </div>
+          <span class="zone-head-meta" id="s2DetectedCountMeta">Click Garment on Stage</span>
+        </div>
+        <div class="zone-body">
+          <div class="stage2-recipe-box">
+            <div class="s2-recipe-left">
+              <span class="s2-big-swatch" id="s2RecipeSwatch" style="background-color:#1E3A5F;"></span>
+              <div class="s2-recipe-lines">
+                <span class="s2-recipe-main" id="s2RecipeTitle">Face &amp; 2.5D Accessories Locked</span>
+                <span class="s2-recipe-sub" id="s2RecipeSub">Titanium · Silver · ΔE = 0 Face</span>
+              </div>
+            </div>
+            <button type="button" class="back-stage1-btn" id="backToStage1Btn" data-i18n="backStage1Btn">← Stage 1</button>
+          </div>
+
+          <div class="s2-pieces-grid" id="s2PiecesGrid" role="group" aria-label="Deconstructed Garment Pieces"></div>
+
+          <details class="byok-drawer" id="s2SilhouetteDrawer" style="margin-top:8px;">
+            <summary data-i18n="s2SilDrawerSum">➕ Change / Expand Full-Body Silhouettes (Coat · Pants · Skirt)</summary>
+            <div class="s2-sil-grid">
+              <div class="field-group">
+                <label for="s2ExpOuterSelect" data-i18n="s2ExpOuterLbl">Outer Layer Silhouette</label>
+                <select id="s2ExpOuterSelect" class="s2-sil-select"></select>
+              </div>
+              <div class="field-group">
+                <label for="s2ExpBottomSelect" data-i18n="s2ExpBottomLbl">Bottoms (Pants / Skirt)</label>
+                <select id="s2ExpBottomSelect" class="s2-sil-select"></select>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- S2 CARD 02: Per-Piece Color & Fabric Weave Editor -->
+      <section class="zone-card zone-dye">
+        <div class="zone-head">
+          <div class="zone-head-left">
+            <span class="zone-pill-num">02</span>
+            <span id="s2Card2Title">🎨 PIECE DYE · OUTERWEAR</span>
+          </div>
+          <span style="display:inline-flex; align-items:center; gap:6px;">
+            <button type="button" class="s2-reset-piece-btn" id="s2ResetPieceBtn" data-i18n="s2ResetPieceBtn">↺ Original</button>
+          </span>
+        </div>
+        <div class="zone-body">
+          <div class="swatches" id="s2SwatchGrid" role="group" aria-label="Active Piece Color Swatches"></div>
+
+          <div class="spectrum-box">
+            <div class="slider-line">
+              <label class="lbl" for="s2HueSlider">HUE</label>
+              <input type="range" class="hue-slider" id="s2HueSlider" min="0" max="360" value="214" aria-label="Active Piece Hue" />
+            </div>
+            <div class="slider-line">
+              <label class="lbl" for="s2ToneSlider">SHADE</label>
+              <input type="range" class="tone-slider" id="s2ToneSlider" min="14" max="88" value="25" aria-label="Active Piece Shade Lightness" />
+            </div>
+            <div class="hex-row">
+              <input type="color" id="s2ColorPicker" value="#1e3a5f" aria-label="Piece target hex color picker" />
+              <input type="text" class="hex-input" id="s2HexInput" value="#1E3A5F" maxlength="7" spellcheck="false" aria-label="Piece target hex color code" />
+              <span class="lab-readout" id="s2PieceStatusReadout">Original Tone</span>
+            </div>
+          </div>
+
+          <div class="sub-block" style="margin-top:7px; padding-top:6px;">
+            <div class="sub-title" style="margin-bottom:3px;">
+              <span data-i18n="s2FabricHeading">Piece Textile Weave</span>
+              <span class="sub-val" id="s2ActiveFabricLabel">Tailored Wool</span>
+            </div>
+            <div class="s2-fabric-grid" id="s2FabricGroup" role="group" aria-label="Active Piece Textile Weave"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S2 CARD 03: Zero-Key / BYOK Full-Body Multi-Piece AI Render -->
+      <section class="zone-card zone-accessories">
+        <div class="zone-head">
+          <div class="zone-head-left">
+            <span class="zone-pill-num">03</span>
+            <span data-i18n="s2DarkroomTitle">✨ FULL-BODY AI OUTFIT RENDER</span>
+          </div>
+          <span class="zone-head-meta" id="s2EngineMeta">1-Call BYOK</span>
+        </div>
+        <div class="zone-body byok-panel">
+          <div class="s2-recipe-summary-box" id="s2MultiRecipeSummary">
+            4 pieces detected · Click any garment piece to customize color &amp; weave, then render full-body studio lighting.
+          </div>
+
+          <button type="button" class="bake-run-btn" id="runBakeBtn">⚡ Render Full-Body Multi-Piece Outfit (~12s)</button>
+
+          <div class="s2-sub-actions">
+            <button type="button" class="s2-sec-btn" id="openCardStudioS2Btn" data-i18n="s2ExportCardBtn">📇 Export 3:4 Editorial Lookbook Card (4 Templates)</button>
+          </div>
+
+          <div class="bake-status" id="bakeStatus" role="status" aria-live="polite"></div>
+
+          <details class="byok-drawer" id="byokDrawer">
+            <summary data-i18n="byokDrawerSum">⚙️ Switch Model / Custom BYOK API Key</summary>
+            <div class="byok-drawer-fields">
+              <div class="field-group">
+                <label for="byokProvider" data-i18n="lblProvider">Studio Image Render Engine</label>
+                <select id="byokProvider"></select>
+              </div>
+              <div class="field-group">
+                <label for="byokKey" data-i18n="lblApiKey">Your API Key (Browser LocalStorage Only)</label>
+                <input type="password" id="byokKey" placeholder="sk-... or AIzaSy..." autocomplete="off" />
+              </div>
+              <div class="byok-two-col">
+                <div class="field-group">
+                  <label for="byokModel" data-i18n="lblModel">Model / Endpoint ID</label>
+                  <input type="text" id="byokModel" value="qwen-image-2.0-pro" />
+                </div>
+                <div class="field-group">
+                  <label for="byokBaseUrl" data-i18n="lblBaseUrl">API Base URL</label>
+                  <input type="text" id="byokBaseUrl" value="https://dashscope.aliyuncs.com/api/v1" />
+                </div>
+              </div>
+              <div class="byok-privacy" data-i18n="byokNote">
+                Sends your multi-piece recolored full-body visual anchor + per-piece #HEX textile specs to render photorealistic 3D drape &amp; lighting in 1 call.
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="main-site-funnel" aria-label="LookNotes Cloud Styling Lab">
+        <span class="funnel-title" data-i18n="funnelTitle">✨ No API Key — or want personal facial &amp; color diagnosis?</span>
+        <span data-i18n="funnelBody">Get zero-config Cloud AI styling, hairstyle previews, facial proportion frame-fit analysis, and calibrated personal color palettes on LookNotes:</span>
+        <br />
+        <a class="funnel-cta" href="https://looknotes.ai/tools/styling-lab?ref=github" target="_blank" rel="noopener" data-i18n="funnelCta">Open Full 2.5D + AI Styling Lab on LookNotes →</a>
+      </section>
+    </aside>
+  </main>
+
+  <!-- 3:4 Editorial Lookbook Card Studio Modal (4 Social-Ready Formats) -->
+  <div class="modal-backdrop" id="proofModal" role="dialog" aria-modal="true" aria-labelledby="proofModalHeading">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="proofModalHeading" data-i18n="proofModalTitle">📇 3:4 Editorial Lookbook Card Studio</h2>
+        <button type="button" class="modal-close" id="closeProofBtn" data-i18n="closeBtn">✕ Close</button>
+      </div>
+      <div class="card-tpl-tabs" id="cardTemplateTabs" role="group" aria-label="Lookbook Card Templates"></div>
+      <div class="bake-preview-frame">
+        <img id="proofPreviewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Atelier 3:4 Editorial Lookbook Card Preview" />
+      </div>
+      <div class="modal-foot">
+        <span class="modal-meta" data-i18n="proofMeta">1080 × 1440 (3:4 Social Ready PNG) · True Face Pixels (ΔE = 0.00)</span>
+        <a id="downloadProofLink" class="funnel-cta" style="margin-top:0;" download="atelier-outfit-anatomy-3x4.png" data-i18n="downloadProofBtn">⬇️ Download 3:4 Card PNG</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=34"></script>
+</body>
+</html>

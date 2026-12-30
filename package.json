@@ -1,0 +1,50 @@
+{
+  "name": "retinex-cloth-redye",
+  "version": "1.0.0",
+  "description": "Open-source 2.5D virtual try-on & multi-piece outfit color studio (ΔE = 0 face lock, ~310-line zero-dep CIELAB + Retinex Canvas 2D TS core, 60fps, optional BYOK).",
+  "license": "MIT",
+  "homepage": "https://frankyht06.github.io/retinex-cloth-redye/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Frankyht06/retinex-cloth-redye.git"
+  },
+  "type": "module",
+  "main": "./dist/retinex-redye.js",
+  "types": "./dist/retinex-redye.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/retinex-redye.d.ts",
+      "default": "./dist/retinex-redye.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "SKILL.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json 2>/dev/null || node -e \"import('node:fs').then(async fs => { const { stripTypeScriptTypes } = await import('node:module'); fs.mkdirSync('dist', { recursive: true }); const ts = fs.readFileSync('src/retinex-redye.ts', 'utf8'); fs.writeFileSync('dist/retinex-redye.js', stripTypeScriptTypes(ts)); })\"",
+    "test": "npm run build && node --test tests/retinex-redye.test.mjs",
+    "demo": "node scripts/serve-demo.mjs",
+    "render:media": "npm run build && node scripts/render-demo-media.mjs"
+  },
+  "keywords": [
+    "virtual-try-on",
+    "outfit-changer",
+    "eyewear-try-on",
+    "cielab",
+    "retinex",
+    "colorimetry",
+    "canvas-2d",
+    "recoloring",
+    "agent-skills",
+    "byok",
+    "typescript",
+    "zero-dependency"
+  ],
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}
