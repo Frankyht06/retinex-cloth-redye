@@ -141,7 +141,7 @@ const I18N = {
     fabSilk: 'Silk Satin',
     fabLinen: 'Woven Linen',
     ticketKicker: 'NEXT STEP · UNLOCK FULL-BODY MULTI-PIECE DYE & AI RENDER',
-    goStage2Btn: '✂️ Continue to Stage 2 · Full-Body Piece Dye & AI Render',
+    goStage2Btn: '✂️ Full-Body Piece Dye',
     s2Card1Title: '✂️ OUTFIT PIECE DECONSTRUCTION',
     backStage1Btn: '← Stage 1',
     s2DarkroomTitle: '✨ FULL-BODY AI OUTFIT RENDER',
@@ -161,12 +161,19 @@ const I18N = {
     lblModel: 'Model / Endpoint ID',
     lblBaseUrl: 'API Base URL',
     byokNote: 'Sends your multi-piece recolored full-body visual anchor + per-piece #HEX textile specs to render photorealistic 3D drape & lighting in 1 call.',
-    s1FunnelTitle: '🎨 Unsure which shade or frame flatters you best?',
-    s1FunnelBody: 'Skip manual guessing — diagnose your facial proportions, undertone palette, frame fit & hairstyles on LookNotes:',
-    s1FunnelCta: 'Diagnose Face Fit & Palette on LookNotes →',
-    funnelTitle: '✨ No API Key — or want personal facial & color diagnosis?',
-    funnelBody: 'Get zero-config Cloud AI styling, hairstyle previews, facial proportion frame-fit analysis, and calibrated personal color palettes on LookNotes:',
-    funnelCta: 'Open Full 2.5D + AI Styling Lab on LookNotes →',
+    mTabDye: '🎨 Dye',
+    mTabFrames: '👓 Frames',
+    mTabLooks: '⚡ Looks',
+    mTabNext: '✨ Next ↗',
+    mTabS2Dye: '✂️ Piece Dye',
+    mTabS2Render: '⚡ AI & Lab',
+    s1ToS2Desc: 'Auto-split coat, inner top, pants & shoes for per-piece 60fps dye & optional BYOK render',
+    s1FunnelTitle: 'Which shade & frame flatters your face?',
+    s1FunnelBody: 'AI facial-proportion frame fit, undertone palette & hairstyle diagnosis (zero API key)',
+    s1FunnelCta: 'Diagnose My Look ↗',
+    funnelTitle: 'No API Key — or want personal face & color diagnosis?',
+    funnelBody: 'Zero-setup Cloud AI outfit styling, hairstyle previews, facial-proportion frame fit & personal undertone palettes:',
+    funnelCta: 'Open LookNotes Styling Lab ↗',
     proofModalTitle: '📇 3:4 Editorial Lookbook Card Studio',
     closeBtn: '✕ Close',
     proofMeta: '1080 × 1440 (3:4 Social Ready PNG) · True Face Pixels (ΔE = 0.00)',
@@ -225,7 +232,7 @@ const I18N = {
     fabSilk: '真丝缎面',
     fabLinen: '粗纺亚麻',
     ticketKicker: 'NEXT STEP · 解锁全身画幅与多单品自由拆解换色',
-    goStage2Btn: '✂️ 进入 Stage 2 · 全身单品拆解换色 & AI 渲染',
+    goStage2Btn: '✂️ 全身单品拆解',
     s2Card1Title: '✂️ 全身单品自由拆解',
     backStage1Btn: '← 返回半身台',
     s2DarkroomTitle: '✨ AI 全身穿搭光影渲染',
@@ -245,12 +252,19 @@ const I18N = {
     lblModel: '模型 / 推理接入点 ID',
     lblBaseUrl: '接口地址 Base URL',
     byokNote: '将左侧多单品分区调色后的全身锚点与每件衣服的 #HEX 面料规格一次性送入引擎，渲染真实 3D 全身穿搭光影。',
-    s1FunnelTitle: '🎨 纠结哪款色号与镜框最显白衬脸型？',
-    s1FunnelBody: '告别盲试颜色——去主站测你的面部比例配镜方案、肤色冷暖专属色卡与发型预览：',
-    s1FunnelCta: '去 LookNotes 测我的专属色卡与脸型配镜 →',
-    funnelTitle: '✨ 没有 API Key？或想测你的脸型与专属色卡？',
-    funnelBody: '免配置使用云端 AI 定妆与发型试戴，解锁脸型比例镜框避雷分析与个人色彩诊断色卡：',
-    funnelCta: '去 LookNotes 体验完整 AI 试穿戴实验室 →',
+    mTabDye: '🎨 染织',
+    mTabFrames: '👓 配饰',
+    mTabLooks: '⚡ 灵感',
+    mTabNext: '✨ 全身/诊断',
+    mTabS2Dye: '✂️ 单品换色',
+    mTabS2Render: '⚡ AI渲染/诊断',
+    s1ToS2Desc: '自动拆解外套、内搭、裤装与鞋履，逐件 60fps 改色并支持可选 BYOK 渲染',
+    s1FunnelTitle: '纠结哪款色号与镜框最衬你？',
+    s1FunnelBody: '免填 Key 测面部比例配镜方案、肤色冷暖专属色卡与发型匹配',
+    s1FunnelCta: '测脸型与专属色卡 ↗',
+    funnelTitle: '没有 API Key？或想测脸型与专属色卡？',
+    funnelBody: '免配置使用云端 AI 试穿与发型预览，解锁面部比例配镜分析与个人肤色诊断色卡：',
+    funnelCta: '打开 LookNotes 试穿戴实验室 ↗',
     proofModalTitle: '📇 3:4 穿搭样卡冲印室 · 4 款社媒直发模板',
     closeBtn: '✕ 关闭',
     proofMeta: '1080 × 1440 (3:4 小红书 / 社媒直发 PNG) · 真脸像素 100% 零篡改',
@@ -316,7 +330,10 @@ const customEarringThumb = document.getElementById('customEarringThumb');
 const navStage1Btn = document.getElementById('navStage1Btn');
 const navStage2Btn = document.getElementById('navStage2Btn');
 const stage1Controls = document.getElementById('stage1Controls');
+const stage1DispatchStrip = document.getElementById('stage1DispatchStrip');
 const stage2Controls = document.getElementById('stage2Controls');
+const mobileS1Tabs = document.getElementById('mobileS1Tabs');
+const mobileS2Tabs = document.getElementById('mobileS2Tabs');
 const stage1CurtainBar = document.getElementById('stage1CurtainBar');
 const stage2ViewBar = document.getElementById('stage2ViewBar');
 const s2ViewGroup = document.getElementById('s2ViewGroup');
@@ -2984,7 +3001,10 @@ async function switchWorkflowStage(targetStage) {
   navStage2Btn.classList.toggle('active', isS2);
   navStage2Btn.setAttribute('aria-pressed', String(isS2));
   stage1Controls.classList.toggle('hidden', isS2);
+  if (stage1DispatchStrip) stage1DispatchStrip.classList.toggle('hidden', isS2);
   stage2Controls.classList.toggle('hidden', !isS2);
+  if (mobileS1Tabs) mobileS1Tabs.classList.toggle('hidden', isS2);
+  if (mobileS2Tabs) mobileS2Tabs.classList.toggle('hidden', !isS2);
   stage1CurtainBar.style.display = isS2 ? 'none' : 'flex';
   if (stage2ViewBar) stage2ViewBar.style.display = isS2 ? 'flex' : 'none';
   washiTape.classList.toggle('is-stage2', isS2);
@@ -3005,6 +3025,45 @@ navStage1Btn.addEventListener('click', () => switchWorkflowStage(1));
 navStage2Btn.addEventListener('click', () => switchWorkflowStage(2));
 document.getElementById('openStage2Btn').addEventListener('click', () => switchWorkflowStage(2));
 document.getElementById('backToStage1Btn').addEventListener('click', () => switchWorkflowStage(1));
+
+function setMobileStage1Tab(tabId) {
+  if (mobileS1Tabs) {
+    for (const btn of mobileS1Tabs.querySelectorAll('[data-ms1-tab]')) {
+      const act = btn.dataset.ms1Tab === tabId;
+      btn.classList.toggle('active', act);
+      btn.setAttribute('aria-pressed', String(act));
+    }
+  }
+  for (const el of document.querySelectorAll('[data-m-s1]')) {
+    el.classList.toggle('m-tab-active', el.dataset.mS1 === tabId);
+  }
+}
+
+function setMobileStage2Tab(tabId) {
+  if (mobileS2Tabs) {
+    for (const btn of mobileS2Tabs.querySelectorAll('[data-ms2-tab]')) {
+      const act = btn.dataset.ms2Tab === tabId;
+      btn.classList.toggle('active', act);
+      btn.setAttribute('aria-pressed', String(act));
+    }
+  }
+  for (const el of document.querySelectorAll('[data-m-s2]')) {
+    el.classList.toggle('m-tab-active', el.dataset.mS2 === tabId);
+  }
+}
+
+if (mobileS1Tabs) {
+  mobileS1Tabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-ms1-tab]');
+    if (btn) setMobileStage1Tab(btn.dataset.ms1Tab);
+  });
+}
+if (mobileS2Tabs) {
+  mobileS2Tabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-ms2-tab]');
+    if (btn) setMobileStage2Tab(btn.dataset.ms2Tab);
+  });
+}
 
 async function executeStage2RenderJob() {
   if (!foldField || !s2Session) return;

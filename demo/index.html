@@ -109,18 +109,19 @@
       font-family: var(--mono);
       font-size: 0.68rem;
       padding: 2px 8px;
-      border: 1px solid var(--forest);
+      border: 1px solid var(--border);
       border-radius: 3px;
-      background: var(--forest-soft);
-      color: var(--forest);
+      background: var(--surface);
+      color: var(--ink);
       text-decoration: none;
-      font-weight: 740;
+      font-weight: 700;
       letter-spacing: 0;
-      transition: background-color 0.12s ease, color 0.12s ease;
+      transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
     }
     .brand-byline:hover {
-      background: var(--forest);
-      color: #ffffff;
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--surface);
     }
 
     .header-right {
@@ -196,10 +197,29 @@
     }
     @media (max-width: 760px) {
       .pipeline-rail {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 5px;
+        padding: 4px;
+        margin-bottom: 10px;
+      }
+      .pipeline-arrow,
+      .step-sub,
+      .step-badge {
+        display: none;
+      }
+      .step-tab {
+        padding: 7px 9px;
+      }
+      .step-tab-left {
         gap: 6px;
       }
-      .pipeline-arrow { display: none; }
+      .step-num {
+        font-size: 0.64rem;
+        padding: 2px 5px;
+      }
+      .step-title {
+        font-size: 0.74rem;
+      }
     }
     .step-tab {
       appearance: none;
@@ -1286,40 +1306,80 @@
     .zone-dye .seg-row button.seg-btn.active { background: var(--accent); color: #ffffff; }
 
     /* =====================================================================
-       PROMINENT STAGE 1 → STAGE 2 HANDOFF TICKET (Tactile Stamp Ticket!)
+       UNIFIED FULL-WIDTH ATELIER DUAL-DISPATCH TICKET (Stage 1 Bottom Spread)
+       Flush 2-column spread above + cohesive tailor's dual-stub ticket below!
        ===================================================================== */
-    .next-stage-ticket {
-      background: linear-gradient(135deg, #fff6ec 0%, #fbe6d4 100%);
-      border: 2px solid var(--ink);
+    .atelier-dispatch-strip {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
       border-radius: 5px;
-      padding: 10px 12px;
-      box-shadow: 4px 4px 0 var(--ink);
+      box-shadow: 3px 3px 0 rgba(38, 32, 26, 0.15);
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .atelier-dispatch-strip.hidden {
+      display: none;
+    }
+    .dispatch-stub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      min-width: 0;
+    }
+    .dispatch-stub.stub-s2 {
+      background: linear-gradient(90deg, #fff7ee 0%, var(--surface) 100%);
+      border-right: 1.5px dashed var(--border);
+    }
+    .dispatch-stub.stub-ln {
+      background: var(--surface-card);
+    }
+    .dispatch-copy {
       display: flex;
       flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dispatch-eyebrow {
+      display: flex;
+      align-items: center;
       gap: 7px;
       min-width: 0;
     }
-    .ticket-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
+    .dispatch-tag {
       font-family: var(--mono);
-      font-size: 0.67rem;
-      font-weight: 760;
-      color: var(--accent);
+      font-size: 0.64rem;
+      font-weight: 800;
       letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      border: 1px solid currentColor;
+    }
+    .dispatch-tag.tag-s2 {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dispatch-tag.tag-ln {
+      color: var(--forest);
+      background: var(--forest-soft);
     }
     .ticket-recipe {
       font-family: var(--mono);
       font-size: 0.7rem;
+      font-weight: 720;
       color: var(--ink);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
     }
     .ticket-swatch {
       width: 11px;
@@ -1328,28 +1388,74 @@
       border: 1px solid var(--ink);
       flex-shrink: 0;
     }
+    .dispatch-headline {
+      font-size: 0.77rem;
+      font-weight: 760;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dispatch-sub {
+      font-size: 0.71rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .go-stage2-cta {
       appearance: none;
-      width: 100%;
+      flex-shrink: 0;
       border: 1.5px solid var(--ink);
       background: var(--accent);
       color: #ffffff;
       font-family: var(--sans);
-      font-size: 0.81rem;
-      font-weight: 780;
-      padding: 9px 12px;
+      font-size: 0.77rem;
+      font-weight: 760;
+      padding: 8px 13px;
       border-radius: 4px;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
       box-shadow: 2px 2px 0 var(--ink);
       transition: transform 0.1s ease, background-color 0.1s ease;
     }
     .go-stage2-cta:hover {
       transform: translate(-1px, -1px);
       background: var(--accent-hover);
+    }
+    .dispatch-ln-cta {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 4px;
+      text-decoration: none;
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      font-weight: 750;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.25);
+      transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+    .dispatch-ln-cta:hover {
+      transform: translate(-1px, -1px);
+      background: var(--forest);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    /* Mobile Thumb-Zone Workbench Switcher (Hidden on Desktop > 960px) */
+    .mobile-workbench-tabs {
+      display: none;
     }
 
     /* =====================================================================
@@ -1740,59 +1846,68 @@
     }
 
     .main-site-funnel {
-      padding: 12px 13px;
-      background: #ecf4ef;
-      border: 1.5px solid var(--forest);
+      padding: 11px 13px;
+      background: var(--surface-card);
+      border: 1.5px solid var(--ink);
       border-radius: 5px;
-      font-size: 0.75rem;
-      line-height: 1.48;
+      font-size: 0.73rem;
+      line-height: 1.45;
       color: var(--ink);
-      box-shadow: 3px 3px 0 rgba(30, 89, 69, 0.18);
+      box-shadow: 3px 3px 0 rgba(38, 32, 26, 0.14);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .main-site-funnel .funnel-head-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
       min-width: 0;
     }
     .main-site-funnel .funnel-title {
-      color: var(--forest);
-      display: block;
-      margin-bottom: 4px;
-      font-weight: 780;
-      font-size: 0.79rem;
-    }
-    .funnel-cta {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 8px 12px;
-      background: var(--forest);
-      color: #ffffff;
-      text-decoration: none;
+      color: var(--ink);
       font-weight: 760;
       font-size: 0.76rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .main-site-funnel .funnel-body-copy {
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+    .funnel-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      padding: 7px 12px;
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 0.74rem;
       border-radius: 3px;
       border: 1.5px solid var(--ink);
-      box-shadow: 2px 2px 0 var(--ink);
-      transition: transform 0.1s ease;
+      box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.24);
+      transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease;
     }
     .funnel-cta:hover {
       transform: translate(-1px, -1px);
+      background: var(--forest);
+      color: #ffffff;
     }
-    .main-site-funnel.s1-compact {
-      padding: 10px 12px;
-      font-size: 0.73rem;
-      line-height: 1.44;
-    }
-    .main-site-funnel.s1-compact .funnel-title {
-      font-size: 0.76rem;
-      margin-bottom: 3px;
-    }
-    .main-site-funnel.s1-compact .funnel-cta {
-      margin-top: 7px;
-      padding: 6.5px 11px;
-      font-size: 0.74rem;
+    #downloadProofLink.funnel-cta {
+      background: var(--forest);
+      color: #ffffff;
+      box-shadow: 2px 2px 0 var(--ink);
     }
     .modal-funnel-bar {
       margin-top: 9px;
       padding: 7px 10px;
-      background: var(--forest-soft);
-      border: 1px dashed var(--forest);
+      background: var(--surface-card);
+      border: 1px dashed var(--border);
       border-radius: 4px;
       display: flex;
       align-items: center;
@@ -1942,23 +2057,194 @@
       color: var(--muted);
     }
 
-    /* Enlarge tap targets ONLY on actual touch devices (pointer: coarse), NEVER bloating desktop split-screen panes! */
+    /* =====================================================================
+       MOBILE & TABLET SINGLE-VIEWPORT THUMB-ZONE TRY-ON ARCHITECTURE (<= 960px)
+       Eliminates 440px top chrome bloat & 2300px blind vertical scrolling!
+       ===================================================================== */
+    @media (max-width: 960px) {
+      body {
+        padding: 8px 10px 24px;
+      }
+      .shell {
+        gap: 10px;
+      }
+      .atelier-dispatch-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .dispatch-stub {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+        padding: 11px 12px;
+      }
+      .dispatch-stub.stub-s2 {
+        border-right: none;
+        border-bottom: 1.5px dashed var(--border);
+      }
+      .dispatch-headline,
+      .dispatch-sub {
+        white-space: normal;
+      }
+      .go-stage2-cta,
+      .dispatch-ln-cta {
+        width: 100%;
+      }
+
+      .mobile-workbench-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        background: var(--surface-alt);
+        border: 1.5px solid var(--ink);
+        border-radius: 5px;
+        padding: 3.5px;
+        box-shadow: 2px 2px 0 rgba(38, 32, 26, 0.14);
+      }
+      .mobile-workbench-tabs.is-s2-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .mobile-workbench-tabs.hidden {
+        display: none;
+      }
+      .m-wb-tab {
+        appearance: none;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 0.74rem;
+        font-weight: 740;
+        padding: 7px 4px;
+        border-radius: 3px;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: center;
+      }
+      .m-wb-tab.active {
+        background: var(--ink);
+        color: var(--surface);
+        box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.25);
+      }
+      [data-m-s1]:not(.m-tab-active),
+      [data-m-s2]:not(.m-tab-active),
+      .controls-stack:not(:has(.m-tab-active)) {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 680px) {
+      header {
+        margin-bottom: 6px;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      .issue-kicker,
+      .title-sub,
+      .telemetry,
+      .washi-tape,
+      .xray-toggle,
+      .curtain-tag,
+      #pinnedSummary,
+      .stage-footer {
+        display: none !important;
+      }
+      .title-group h1 {
+        font-size: 0.96rem;
+        gap: 5px;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+      }
+      .brand-byline {
+        font-size: 0.6rem;
+        padding: 1.5px 5px;
+      }
+      .header-right {
+        flex-shrink: 0;
+      }
+      .lang-btn {
+        min-height: 28px !important;
+        padding: 3px 7px;
+        font-size: 0.67rem;
+      }
+      .stage-card {
+        margin-top: 0;
+      }
+      .stage-topbar {
+        padding: 6px 7px;
+        gap: 5px;
+        flex-wrap: nowrap;
+      }
+      .preset-pills {
+        flex-wrap: nowrap;
+        padding: 2px;
+        gap: 2px;
+      }
+      .preset-pills button {
+        font-size: 0.67rem;
+        padding: 4px 5.5px;
+      }
+      .upload-cta {
+        font-size: 0.67rem;
+        padding: 5px 7.5px;
+        flex-shrink: 0;
+      }
+      .canvas-mat {
+        padding: 6px 7px;
+      }
+      .curtain-bar {
+        padding: 5px 7px;
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+      .curtain-seg {
+        flex-wrap: nowrap;
+        gap: 2px;
+        padding: 2px;
+      }
+      .curtain-seg .seg-btn {
+        min-height: 29px !important;
+        padding: 3px 5.5px;
+        font-size: 0.65rem;
+      }
+      .pin-btn {
+        padding: 4px 6.5px;
+        font-size: 0.65rem;
+      }
+      .workflow-bar {
+        padding: 5px 7px;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      .lock-badge {
+        font-size: 0.64rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 175px;
+      }
+      .btn-proof {
+        font-size: 0.69rem;
+        padding: 4.5px 8px;
+      }
+      .controls-stack {
+        margin-top: 0;
+        gap: 8px;
+      }
+    }
+
+    /* Enlarge tap targets ONLY on actual touch devices (pointer: coarse), keeping 8x2 swatches compact! */
     @media (pointer: coarse) {
       .lang-btn,
-      .preset-pills button,
-      .xray-toggle,
-      .upload-cta,
-      .curtain-seg .seg-btn,
-      .pin-btn,
-      .piece-pills button,
-      .btn-proof,
+      .m-wb-tab,
       .vibe-btn,
-      .mini-upload-lbl,
       .frame-card-btn,
       .metal-btn,
-      .swatch,
       button.seg-btn,
       .go-stage2-cta,
+      .dispatch-ln-cta,
       .back-stage1-btn,
       .s2-piece-chip,
       .s2-fab-btn,
@@ -1967,10 +2253,10 @@
       .funnel-cta,
       .modal-close,
       .card-tpl-btn {
-        min-height: 42px;
+        min-height: 38px;
       }
-      .swatches {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+      .swatch {
+        height: 33px;
       }
     }
 
@@ -2120,10 +2406,23 @@
       </div>
     </section>
 
+    <!-- MOBILE THUMB-ZONE TAB SWITCHERS (Visible ONLY on <= 960px screens so portrait + controls fit 1 viewport!) -->
+    <nav class="mobile-workbench-tabs" id="mobileS1Tabs" aria-label="Stage 1 Mobile Control Tabs">
+      <button type="button" class="m-wb-tab active" data-ms1-tab="dye" data-i18n="mTabDye" aria-pressed="true">🎨 Dye</button>
+      <button type="button" class="m-wb-tab" data-ms1-tab="frames" data-i18n="mTabFrames" aria-pressed="false">👓 Frames</button>
+      <button type="button" class="m-wb-tab" data-ms1-tab="looks" data-i18n="mTabLooks" aria-pressed="false">⚡ Looks</button>
+      <button type="button" class="m-wb-tab" data-ms1-tab="next" data-i18n="mTabNext" aria-pressed="false">✨ Next ↗</button>
+    </nav>
+
+    <nav class="mobile-workbench-tabs is-s2-tabs hidden" id="mobileS2Tabs" aria-label="Stage 2 Mobile Control Tabs">
+      <button type="button" class="m-wb-tab active" data-ms2-tab="dye" data-i18n="mTabS2Dye" aria-pressed="true">✂️ Piece Dye</button>
+      <button type="button" class="m-wb-tab" data-ms2-tab="render" data-i18n="mTabS2Render" aria-pressed="false">⚡ AI Render &amp; Lab</button>
+    </nav>
+
     <!-- RIGHT PANEL A: STAGE 1 STYLING ZONES -->
     <aside class="controls-stack" id="stage1Controls" aria-label="Stage 1 Optical Styling Controls">
       <!-- CARD 1: Quick Vibe Presets -->
-      <section class="zone-card zone-presets">
+      <section class="zone-card zone-presets" data-m-s1="looks">
         <div class="zone-head">
           <div class="zone-head-left">
             <span class="zone-pill-num">01</span>
@@ -2137,7 +2436,7 @@
       </section>
 
       <!-- CARD 2: 2.5D Accessories -->
-      <section class="zone-card zone-accessories">
+      <section class="zone-card zone-accessories" data-m-s1="frames">
         <div class="zone-head">
           <div class="zone-head-left">
             <span class="zone-pill-num">02</span>
@@ -2241,7 +2540,7 @@
       </section>
 
       <!-- CARD 3: Garment Dye & Weave -->
-      <section class="zone-card zone-dye">
+      <section class="zone-card zone-dye m-tab-active" data-m-s1="dye">
         <div class="zone-head">
           <div class="zone-head-left">
             <span class="zone-pill-num">03</span>
@@ -2283,35 +2582,43 @@
           </div>
         </div>
       </section>
+    </aside>
 
-      <!-- NATURAL HAND-FLOW CLIMAX: Stage 1 → Stage 2 Handoff Ticket -->
-      <section class="next-stage-ticket" aria-label="Stage 2 Full-Body Upgrade">
-        <div class="ticket-top">
-          <span data-i18n="ticketKicker">NEXT STEP · UNLOCK FULL-BODY MULTI-PIECE DYE</span>
-          <span>STAGE 1 → 2</span>
-        </div>
-        <div class="ticket-recipe">
-          <span class="ticket-swatch" id="ticketSwatch" style="background-color:#1E3A5F;"></span>
-          <span id="ticketRecipeText">Draft: Midnight Navy · Titanium · Silver</span>
+    <!-- FULL-WIDTH STAGE 1 BOTTOM DUAL-DISPATCH STRIP (Flush below 2-column desktop spread; 'Next' tab on mobile) -->
+    <section class="atelier-dispatch-strip" id="stage1DispatchStrip" data-m-s1="next" aria-label="Next Steps and Personal Diagnosis">
+      <div class="dispatch-stub stub-s2">
+        <div class="dispatch-copy">
+          <div class="dispatch-eyebrow">
+            <span class="dispatch-tag tag-s2">STAGE 1 → 2</span>
+            <span class="ticket-recipe">
+              <span class="ticket-swatch" id="ticketSwatch" style="background-color:#1E3A5F;"></span>
+              <span id="ticketRecipeText">Draft: Midnight Navy · Titanium · Silver</span>
+            </span>
+          </div>
+          <span class="dispatch-sub" data-i18n="s1ToS2Desc">Auto-split coat, inner top, pants &amp; shoes for per-piece 60fps dye &amp; optional BYOK render</span>
         </div>
         <button type="button" class="go-stage2-cta" id="openStage2Btn">
-          <span data-i18n="goStage2Btn">🪄 Continue to Stage 2 · Full-Body Deconstruction &amp; Render</span>
+          <span data-i18n="goStage2Btn">✂️ Full-Body Piece Dye</span>
           <span aria-hidden="true">→</span>
         </button>
-      </section>
+      </div>
 
-      <section class="main-site-funnel s1-compact" aria-label="LookNotes Personal Color and Face-Fit Diagnosis">
-        <span class="funnel-title" data-i18n="s1FunnelTitle">🎨 Unsure which shade or frame flatters you best?</span>
-        <span data-i18n="s1FunnelBody">Skip manual guessing — diagnose your facial proportions, undertone palette, frame fit &amp; hairstyles on LookNotes:</span>
-        <br />
-        <a class="funnel-cta" href="https://looknotes.ai/tools/styling-lab?ref=atelier-s1" target="_blank" rel="noopener" data-i18n="s1FunnelCta">Diagnose Face Fit &amp; Palette on LookNotes →</a>
-      </section>
-    </aside>
+      <div class="dispatch-stub stub-ln">
+        <div class="dispatch-copy">
+          <div class="dispatch-eyebrow">
+            <span class="dispatch-tag tag-ln">LOOKNOTES LAB</span>
+            <span class="dispatch-headline" data-i18n="s1FunnelTitle">Which shade &amp; frame flatters your face?</span>
+          </div>
+          <span class="dispatch-sub" data-i18n="s1FunnelBody">AI facial-proportion frame fit, undertone palette &amp; hairstyle diagnosis (zero API key)</span>
+        </div>
+        <a class="dispatch-ln-cta" href="https://looknotes.ai/tools/styling-lab?ref=atelier-s1" target="_blank" rel="noopener" data-i18n="s1FunnelCta">Diagnose My Look ↗</a>
+      </div>
+    </section>
 
     <!-- RIGHT PANEL B: STAGE 2 FULL-BODY MULTI-PIECE DECONSTRUCTION & AI RENDER -->
     <aside class="controls-stack hidden" id="stage2Controls" aria-label="Stage 2 Full-Body Outfit Controls">
       <!-- S2 CARD 01: Detected Garment Pieces (Free-form Deconstruction) -->
-      <section class="zone-card zone-presets">
+      <section class="zone-card zone-presets m-tab-active" data-m-s2="dye">
         <div class="zone-head">
           <div class="zone-head-left">
             <span class="zone-pill-num">01</span>
@@ -2350,7 +2657,7 @@
       </section>
 
       <!-- S2 CARD 02: Per-Piece Color & Fabric Weave Editor -->
-      <section class="zone-card zone-dye">
+      <section class="zone-card zone-dye m-tab-active" data-m-s2="dye">
         <div class="zone-head">
           <div class="zone-head-left">
             <span class="zone-pill-num">02</span>
@@ -2390,7 +2697,7 @@
       </section>
 
       <!-- S2 CARD 03: Zero-Key / BYOK Full-Body Multi-Piece AI Render -->
-      <section class="zone-card zone-accessories">
+      <section class="zone-card zone-accessories" data-m-s2="render">
         <div class="zone-head">
           <div class="zone-head-left">
             <span class="zone-pill-num">03</span>
@@ -2440,11 +2747,13 @@
         </div>
       </section>
 
-      <section class="main-site-funnel" aria-label="LookNotes Cloud Styling Lab">
-        <span class="funnel-title" data-i18n="funnelTitle">✨ No API Key — or want personal facial &amp; color diagnosis?</span>
-        <span data-i18n="funnelBody">Get zero-config Cloud AI styling, hairstyle previews, facial proportion frame-fit analysis, and calibrated personal color palettes on LookNotes:</span>
-        <br />
-        <a class="funnel-cta" href="https://looknotes.ai/tools/styling-lab?ref=atelier-s2" target="_blank" rel="noopener" data-i18n="funnelCta">Open Full 2.5D + AI Styling Lab on LookNotes →</a>
+      <section class="main-site-funnel" data-m-s2="render" aria-label="LookNotes Cloud Styling Lab">
+        <div class="funnel-head-row">
+          <span class="dispatch-tag tag-ln">LOOKNOTES LAB</span>
+          <span class="funnel-title" data-i18n="funnelTitle">No API Key — or want personal face &amp; color diagnosis?</span>
+        </div>
+        <span class="funnel-body-copy" data-i18n="funnelBody">Zero-setup Cloud AI outfit styling, hairstyle previews, facial-proportion frame fit &amp; personal undertone palettes:</span>
+        <a class="funnel-cta" href="https://looknotes.ai/tools/styling-lab?ref=atelier-s2" target="_blank" rel="noopener" data-i18n="funnelCta">Open LookNotes Styling Lab ↗</a>
       </section>
     </aside>
   </main>
@@ -2471,6 +2780,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=35"></script>
+  <script type="module" src="./app.js?v=36"></script>
 </body>
 </html>
